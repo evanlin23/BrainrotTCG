@@ -373,7 +373,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }
   test.setTimeout(60000);
   const { errors } = await openSummary(page, baseURL!, { viewport });
   const line = page.locator('.summary-hof');
-  await expect(line).toContainText("Doesn't qualify for Rankings, which take a Full House or better, or a Brainrot Score of");
+  await expect(line).toContainText('Rankings take a Full House or better, or a Brainrot Score of');
   await expect(line).toContainText('See How Rankings work.');
   // "How Rankings work" is the one button in the line (it goes to that section of Rankings, below).
   await expect(line.getByRole('button')).toHaveCount(1);
@@ -641,7 +641,7 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 390, height: 844 }
     await page.route('**/hall-of-fame.json', (route) => route.fulfill({ json: fullBoard }));
     const { errors } = await openSummary(page, baseURL!, { viewport, history: 10 });
     const line = page.locator('.summary-hof');
-    await expect(line).toContainText("Qualifies, but wouldn't beat the lowest listed score.");
+    await expect(line).toContainText('Qualifies, but is below the lowest listed score.');
     await expect(line).toContainText('See How Rankings work.');
     await expect(line.getByRole('button', { name: 'Submit to Rankings' })).toHaveCount(0);
     await expect(line.getByRole('button', { name: 'How Rankings work' })).toBeVisible();
@@ -728,7 +728,7 @@ for (const textZoom of [100, 200]) {
     await expect(line).toHaveAttribute('aria-hidden', 'true');
     tops.loading = await cardsTop();
     release();
-    await expect(line).toContainText("Qualifies, but wouldn't beat the lowest listed score.");
+    await expect(line).toContainText('Qualifies, but is below the lowest listed score.');
     tops.notListed = await cardsTop();
 
     if (textZoom === 100) {
