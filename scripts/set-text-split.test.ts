@@ -185,6 +185,17 @@ describe('check:site keeps card text where the split puts it', () => {
     expect(checkSetText(new Map([['assets/index-A.js', 'app'], ['assets/card-flavor-B.js', flavorChunk]]), new Set(['assets/index-A.js']))).toEqual([]);
   });
 
+  it("expects only the newest version's flavor when a later version edits it", () => {
+    const base = ALL_SET_VERSIONS[0];
+    const withFlavor = (version: number, flavor: string) => ({ ...base, version, cards: [{ ...base.cards[0], flavor }] });
+    const sets = [withFlavor(1, 'The old line that version two rewrote'), withFlavor(2, 'The line the newest version prints')];
+    const chunk = (flavors: Record<string, string>) => new Map([['assets/index-A.js', 'app'], ['assets/card-flavor-B.js', `export default ${JSON.stringify(flavors)}`]]);
+    expect(checkSetText(chunk(cardFlavors(sets)), new Set(['assets/index-A.js']), sets)).toEqual([]);
+    expect(checkSetText(chunk({}), new Set(['assets/index-A.js']), sets)).toEqual([
+      { path: 'assets/', error: expect.stringMatching(/^1 card flavor text\(s\) missing from the build \("The line the newest/) },
+    ]);
+  });
+
   it('finds every art brief however it is quoted or escaped', () => {
     for (const encode of [(t: string) => JSON.stringify(t), asciiLiteral, (t: string) => `\`${t.replaceAll('`', '\\`')}\``]) {
       const scripts = new Map(briefs.map((brief, i) => [`assets/x${i}.js`, `var s=${encode(brief)}`]));

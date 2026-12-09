@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getSetCards } from '../../data/cards';
-import { DEFAULT_SET_ID } from '../../content/sets';
+import { ALL_SET_VERSIONS, DEFAULT_SET_ID } from '../../content/sets';
 
 // The flavor text is fetched on demand (#1365): each test decides when, and whether, it arrives.
 const flavorData = vi.hoisted(() => ({ loaded: null as Record<string, string> | null, load: (): Promise<Record<string, string>> => Promise.reject(new Error('unset')) }));
@@ -25,7 +25,7 @@ describe('CardViewerModal flavor text, loaded on demand (#1365)', () => {
   let container: HTMLElement;
   const card = getSetCards(DEFAULT_SET_ID)[0];
   const FLAVOR = { [card.key]: 'A line of flavor for the close-up.' };
-  const flavor = () => document.querySelector('.card-viewer-flavor')?.textContent;
+  const flavor = () => document.querySelector('.card-viewer-flavor:not(.card-viewer-flavor-pending)')?.textContent;
   const pending = () => document.querySelector('.card-viewer-flavor-pending');
   const open = () => act(() => root.render(<CardViewerModal card={card} onClose={() => {}} />));
   const close = () => act(() => root.render(<></>));
@@ -51,6 +51,10 @@ describe('CardViewerModal flavor text, loaded on demand (#1365)', () => {
     flavorData.load = vi.fn(() => request.promise);
     open();
     expect(pending()?.getAttribute('aria-hidden')).toBe('true');
+    // Hidden stand-in text as long as real flavor, so it wraps to the same lines (CardViewer.css).
+    const lengths = ALL_SET_VERSIONS.flatMap((set) => set.cards.map((c) => c.flavor?.length ?? 0)).filter(Boolean);
+    expect(pending()!.textContent!.length).toBeGreaterThanOrEqual(Math.min(...lengths));
+    expect(pending()!.textContent!.length).toBeLessThanOrEqual(Math.max(...lengths));
     expect(flavor()).toBeUndefined();
     expect(document.querySelector('.card-viewer-card img')?.getAttribute('alt')).toBe(card.name);
     expect(document.querySelector('.card-viewer-identity')).not.toBeNull();
@@ -75,6 +79,17 @@ describe('CardViewerModal flavor text, loaded on demand (#1365)', () => {
     await act(async () => {});
     expect(flavor()).toBeUndefined();
     expect(pending()).toBeNull();
+  });
+
+  it("keeps the flavor a stored card the registry doesn't know brings with it, loaded or not", async () => {
+    const stored = { ...card, key: 'gone-set/gone-card', flavor: 'Kept from an older save.' };
+    const request = deferred();
+    flavorData.load = vi.fn(() => request.promise);
+    act(() => root.render(<CardViewerModal card={stored} onClose={() => {}} />));
+    expect(flavor()).toBe(stored.flavor);
+    expect(pending()).toBeNull();
+    await act(async () => request.resolve(FLAVOR));
+    expect(flavor()).toBe(stored.flavor);
   });
 
   it('leaves the text out if it fails to load, and the next close-up asks again', async () => {

@@ -43,6 +43,7 @@ import { gzipSync } from 'node:zlib';
 import { checkAssets, type AssetCheck, type AssetValidationError } from './check-card-assets.ts';
 import { isMainModule } from './main-module.ts';
 import { generatePreviews, optionsFromEnv, type PreviewOptions } from './preview-pages.ts';
+import { cardFlavors } from './set-text-split.ts';
 import { setLinkHash } from '../src/game/route.ts';
 import { ALL_SET_VERSIONS } from '../src/content/sets/index.ts';
 import type { SetDefinition } from '../src/engine/index.ts';
@@ -394,8 +395,8 @@ export const MIN_CHECKED_CAPTION = 12;
  * Card text stays where scripts/set-text-split.ts puts it (#1365). `scripts` are the built JavaScript
  * files (path relative to the build -> text) and `firstLoad` the ones index.html loads up front.
  * - An `art` brief or a `caption` is in no script: the browser never reads them.
- * - A `flavor` is in no first-load script, and every flavor is in some other script (the chunk the
- *   card close-up loads), so the close-up still has it.
+ * - No `flavor` of any version is in a first-load script, and every flavor the close-up shows (the
+ *   newest version's, cardFlavors) is in some other script: the chunk the close-up loads.
  */
 export const checkSetText = (scripts: ReadonlyMap<string, string>, firstLoad: ReadonlySet<string>, sets: readonly SetDefinition[] = ALL_SET_VERSIONS): AssetValidationError[] => {
   const cards = sets.flatMap((set) => set.cards);
@@ -419,7 +420,8 @@ export const checkSetText = (scripts: ReadonlyMap<string, string>, firstLoad: Re
       if (flavor) errors.push({ path: file, error: `Loads card flavor text up front ("${flavor.slice(0, 40)}…"); the card close-up loads it on demand (#1365, scripts/set-text-split.ts)` });
     }
   }
-  const missing = flavors.filter((flavor) => !later.some((text) => text.includes(flavor)));
+  // Only what the chunk serves: a flavor edited in a later version replaces the older text.
+  const missing = [...new Set(Object.values(cardFlavors(sets)))].filter((flavor) => !later.some((text) => text.includes(flavor)));
   if (missing.length) errors.push({ path: 'assets/', error: `${missing.length} card flavor text(s) missing from the build ("${missing[0].slice(0, 40)}…"); the card close-up loads them from virtual:card-flavor (scripts/set-text-split.ts)` });
   return errors;
 };
