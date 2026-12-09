@@ -573,8 +573,8 @@ text or hints on `--surface` and darker; on `--surface-2` and `--surface-3` it f
   full. In pack focus mode (a phone, 899 px wide or less, or a screen 520 px tall or less) it overlays beside the pack's X, at the
   right, in the top bar's row (#1384). Under the X it covered the summary's score, combo or Rankings line, because the
   headline is centred in the screen and rises when a big pull's score wraps. It is held by `toast-summary.spec.ts`, which
-  measures that no toast overlaps the score heading, the combo line, the Rankings line or the X at 393x727 and 405x720 with a
-  wrapped score, and `toast-clearance.spec.ts`, which keeps it off the X. A short screen's tight padding stays.
+  measures that no toast overlaps the score heading, the combo line, the Rankings line or the X at 393x727, 405x720 and
+  320x568 with a wrapped score, and at 568x320 (and that the kicker and title keep a readable width), and `toast-clearance.spec.ts`, which keeps it off the X. A short screen's tight padding stays.
   `tests/browser/toast-home.spec.ts` checks every home control (the pack, the set picker, the tabs, Settings, the
   wordmark, the guide link and the next-goal chip) at 360, 390, 640x360, 844x390, 900x700, 1024x768,
   1280x800, 1440x900 and 1920x1080, the square and portrait windows 1024x1000, 900x1200, 1280x1200 and 1080x1920,

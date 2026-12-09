@@ -11,7 +11,14 @@ import { monitor, recordShownToasts } from './support';
  * Phone emulation (touch, Chromium), not a physical phone.
  */
 
-const PHONES = [{ width: 393, height: 727 }, { width: 405, height: 720 }];
+// The first two are the issue's phones, where the score wraps; 320x568 is the narrowest (the toast is 228px wide there)
+// and 568x320 a short phone on its side (the toast sits at the top of a summary that scrolls).
+const PHONES = [
+  { width: 393, height: 727, wraps: true },
+  { width: 405, height: 720, wraps: true },
+  { width: 320, height: 568, wraps: true },
+  { width: 568, height: 320, wraps: false },
+];
 
 test.skip(({ isMobile }) => !isMobile, 'phone widths only');
 
@@ -49,6 +56,11 @@ const overlaps = (page: Page) => page.evaluate(() => {
     close: hits('.pack-close'),
     top: toast.top,
     bottom: toast.bottom,
+    // What the player reads: the kicker and the title keep a usable width (an ellipsis is fine, a sliver is not).
+    text: ['.toast-kicker', '.toast-title'].map((selector) => {
+      const el = document.querySelector(`.toast ${selector}`);
+      return el ? { selector, width: el.clientWidth, chars: (el.textContent ?? '').length } : null;
+    }).filter((t) => t !== null),
     inWindow: toast.left >= 0 && toast.right <= window.innerWidth,
   };
 });
@@ -67,10 +79,15 @@ for (const viewport of PHONES) {
       await expect(page.locator('.pack-headline-count')).toHaveCount(0, { timeout: 15000 });
       await page.locator('.pack-headline-heading > .tabular').evaluate((figure) => { figure.textContent = '40,000,760'; });
       await expect(page.locator('.pack-headline-heading')).toHaveText('40,000,760 Brainrot Score');
-      expect((await page.locator('.pack-headline-heading').boundingBox())!.height).toBeGreaterThan(50);
+      if (viewport.wraps) expect((await page.locator('.pack-headline-heading').boundingBox())!.height).toBeGreaterThan(50);
       const seen = await overlaps(page);
       expect(seen).toMatchObject({ heading: 0, combo: 0, rankings: 0, close: 0, inWindow: true });
       expect(seen.bottom).toBeGreaterThan(seen.top);
+      expect(seen.text.length).toBeGreaterThan(0);
+      for (const part of seen.text) {
+        expect(part.chars).toBeGreaterThan(0);
+        expect(part.width).toBeGreaterThanOrEqual(60);
+      }
       if (index === 0) await page.locator('.toast-dismiss').tap();
     }
     expect(errors).toEqual([]);
