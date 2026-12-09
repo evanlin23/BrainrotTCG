@@ -36,8 +36,8 @@ const measure = (page: Page) => page.evaluate(() => {
   return {
     hit: at?.closest('.pack-close') ? 'close' : (at?.closest('.toast') ? 'toast' : (at?.className ?? 'nothing')),
     overlaps: toast.left < close.right && toast.right > close.left && toast.top < close.bottom && toast.bottom > close.top,
-    toastTop: toast.top,
-    closeBottom: close.bottom,
+    toastLeft: toast.left,
+    closeRight: close.right,
   };
 });
 
@@ -57,7 +57,7 @@ for (const viewport of PHONES) {
         const seen = await measure(page);
         expect(seen.hit).toBe('close');
         expect(seen.overlaps).toBe(false);
-        expect(seen.toastTop).toBeGreaterThanOrEqual(seen.closeBottom);
+        expect(seen.toastLeft).toBeGreaterThanOrEqual(seen.closeRight);
         if (index === 0) await page.locator('.toast-dismiss').tap();
       }
       const close = await page.locator('.pack-close').boundingBox();
