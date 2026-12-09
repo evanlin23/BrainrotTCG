@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Share2 } from 'lucide-react';
+import { useCardFlavor } from '../../hooks/useCardFlavor';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import DeferredSheet from '../ui/DeferredSheet';
 import { sheetLoader } from '../ui/sheetEntry';
@@ -37,6 +38,7 @@ const CardViewerModal = ({ card, versions, onClose, canShare = false, pack }: Ca
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const reducedMotion = usePrefersReducedMotion();
+  const flavor = useCardFlavor(card.key);
 
   useEffect(() => {
     // A real mouse only (phones send a mousemove with every tap, and touchmove while scrolling).
@@ -77,7 +79,8 @@ const CardViewerModal = ({ card, versions, onClose, canShare = false, pack }: Ca
       </div>
       <div className="card-viewer-info">
         <CardVersionStats card={card} version={shown} />
-        {card.flavor && <p className="card-viewer-flavor">{card.flavor}</p>}
+        {flavor.status === 'loading' && <p className="card-viewer-flavor-pending" aria-hidden="true" />}
+        {flavor.status === 'ready' && flavor.flavor && <p className="card-viewer-flavor">{flavor.flavor}</p>}
         {versions && versions.length > 1 && (
           <div className="card-viewer-versions" role="group" aria-label="Your versions of this card">
             <span className="card-viewer-versions-label">Your versions</span>

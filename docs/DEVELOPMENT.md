@@ -209,7 +209,9 @@ matching `SITE_URL` and semantic `#root` boot status copy (an `h1` and a blurb m
 `<meta name="description">`), that the web app manifest (`manifest.webmanifest`)
 resolves within `BASE_PATH` and references existing icon assets, and holds `index.html` and the code
 and styles it loads up front to `MAX_FIRST_LOAD_BYTES` gzipped (#776): what a first visit downloads
-before the pack can show. `scripts/check-site.test.ts` covers it offline with fixtures.
+before the pack can show. It also checks card text against the set files: no art brief or caption in
+any script, and flavor only in the chunk a card's close-up loads (scripts/set-text-split.ts, #1365).
+`scripts/check-site.test.ts` covers it offline with fixtures.
 
 Three fixture suites in `npm run check` cover the hosting and Hall of Fame contracts without a build,
 a token or the network. `scripts/preview-pages.test.ts` writes the share pages (`p/`) and set pages
@@ -762,6 +764,7 @@ in one file, not across files.
 
 Re-imported before every test (the module's own test file calls `vi.resetModules()` in `beforeEach`, then
 imports dynamically):
+- `src/data/cardFlavor.ts` (loaded flavor text, the request in flight)
 - `src/game/admission.ts` (start queue, running count; other files call `resetAdmission`)
 - `src/game/finishImage.ts` (frame-mask promise, render cache; `finishImage.loading.test.ts`)
 - `src/game/hallOfFameList.ts` (in-flight load, loaded-at, last list)

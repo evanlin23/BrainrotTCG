@@ -27,10 +27,21 @@ export interface CardDefinition {
   id: string;
   name: string;
   rarity: Rarity;
+  /**
+   * The line printed on the card picture (scripts/cards). Absent in the production browser bundle
+   * (scripts/set-text-split.ts, #1365); present in Node scripts, Vitest and the dev server.
+   */
   caption?: string;
+  /**
+   * Text for the card's close-up. Absent in the production browser bundle, where the app loads it on
+   * demand instead (src/data/cardFlavor.ts); present in Node scripts, Vitest and the dev server.
+   */
   flavor?: string;
   year?: number;
-  /** Art brief used for SVG art and Gemini-app prompts. */
+  /**
+   * Art brief used for SVG art and Gemini-app prompts. Absent in the production browser bundle
+   * (scripts/set-text-split.ts, #1365); present in Node scripts, Vitest and the dev server.
+   */
   art?: string;
 }
 

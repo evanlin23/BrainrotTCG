@@ -9,6 +9,7 @@ import { buildCardsCatalog, buildSetsCatalog } from './build-api.ts';
 import { canonicalLink, check404Page, checkApiLinks, checkCacheContract, checkCrawlerFiles, checkFileCount, checkFirstLoad, checkManifest, checkSite, firstLoadFiles, MAX_FIRST_LOAD_BYTES, MAX_SITE_FILES, metaTags, pageUrl, rootBootCopy, type SiteCheckOptions } from './check-site.ts';
 import { notFoundHtml, robotsTxt, sitemapXml } from './crawler-files.ts';
 import { generatePreviews } from './preview-pages.ts';
+import { cardFlavors } from './set-text-split.ts';
 
 interface Host {
   name: string;
@@ -91,6 +92,8 @@ const seedBuild = async (host: Host) => {
   write(`${outDir}icon-192.png`, 'icon');
   write(`${outDir}manifest.webmanifest`, JSON.stringify(MANIFEST));
   write(`${outDir}assets/index-AbCd1234.js`, 'app');
+  // The chunk the card close-up loads its flavor text from (scripts/set-text-split.ts).
+  write(`${outDir}assets/card-flavor-AbCd1234.js`, `export default ${JSON.stringify(cardFlavors([SET]))};`);
   write(`${outDir}assets/index-AbCd1234.css`, `@font-face{src:url(${base}assets/font-AbCd1234.woff2) format("woff2")}body{background:url("./paper-AbCd1234.webp")}`);
   write(`${outDir}assets/font-AbCd1234.woff2`, 'font');
   write(`${outDir}assets/paper-AbCd1234.webp`, 'paper');

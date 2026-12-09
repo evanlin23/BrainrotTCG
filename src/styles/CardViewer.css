@@ -54,6 +54,13 @@
   font-size: var(--text-sm);
 }
 
+/* Holds a line for the flavor text while it loads (src/data/cardFlavor.ts), so the close-up's
+   buttons don't jump when it arrives. */
+.card-viewer-flavor-pending {
+  margin: 0;
+  min-height: calc(var(--text-sm) * 1.5);
+}
+
 /* The one line naming the shown version and its rarity: the rarity pill's look, so the rarity stays
    a name, a gem and a colour. */
 .card-viewer-version.rarity-pill {

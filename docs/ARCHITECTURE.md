@@ -63,7 +63,9 @@ src/engine/        Pure TypeScript. No React, no DOM, no Vite. Runs in the brows
                      `cardVersionBoards`
 
 src/content/       Set data, art and registry; existing schemas use the existing engine.
-  sets/<set>/set.json  cards (id, name, rarity, caption, flavor, art brief), odds, holo odds
+  sets/<set>/set.json  cards (id, name, rarity, caption, flavor, art brief), odds, holo odds; the
+                       production bundle drops caption, flavor and art (scripts/set-text-split.ts,
+                       #1365), and a card's close-up loads flavor on demand (src/data/cardFlavor.ts)
   sets/<set>/art/      source art (real images, full cards, or SVG placeholders)
   sets/<set>/cards/    built card images (npm run cards); committed
   sets/<set>/finish-thumbs/  small ready-made metallic finishes for the collection and the other small card views; committed
