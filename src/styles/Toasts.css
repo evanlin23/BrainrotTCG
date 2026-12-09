@@ -175,25 +175,20 @@
 }
 
 /* Focus mode on a phone hides the header, so the region would sit at the very top, over the pack's X
-   (and the card count): a toast there intercepts the X's press (#614). Hang it under the pack's top
-   bar instead (the bar's padding, the X, and the toast's 12px slide-in, so even mid-entrance it stays
-   off the X). Same condition that hides the header (index.css). */
+   (and the card count): a toast there intercepts the X's press (#614). It goes up beside the X instead, at
+   the right: the top bar's X is at the left, and what the bar draws between them is not on the summary (the
+   toasts are held while a pack is torn and revealed). Under the X there is no clear band: the summary's
+   headline is centred in the screen and rises as a big pull's score wraps, so a toast hung there covered the
+   score, the combo or the Rankings line (#1384). Same condition that hides the header (index.css). */
 @media (max-width: 899px), (max-height: 520px) {
-  .app.is-focus .toast-region {
-    top: calc(var(--space-2) + var(--touch-target) + var(--space-3));
-  }
-}
-
-/* A phone on its side has no band under the pack's X that is clear of the summary's headline, so the
-   toast moves up beside the X instead, at the right: the top bar's X is at the left, and what the bar
-   draws between them is not on the summary (the toasts are held while a pack is torn and revealed). */
-@media (max-height: 520px) {
   .app.is-focus .toast-region {
     top: var(--space-2);
     width: min(calc(100vw - var(--touch-target) - 3 * var(--gutter)), 24rem);
     margin: 0 var(--gutter) 0 auto;
   }
+}
 
+@media (max-height: 520px) {
   /* A level-up is three lines tall; tight padding keeps its box off the headline below it. */
   .app.is-focus .toast-open {
     padding-block: var(--space-1);

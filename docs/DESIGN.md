@@ -573,8 +573,11 @@ text or hints on `--surface` and darker; on `--surface-2` and `--surface-3` it f
   then the Profile page still lists any achievement. A phone's toast lies over the header and shows as before.
   Otherwise nothing is hidden to make room: the toast has an X and goes in 5 to 6 s. It is at least 44 px tall at every size, so a thumb can hit it. A card close-up, any other sheet or page, and a pack being torn and revealed
   hold the toasts until they clear, and a toast the player had 1.5 s to see is let go then, not shown again in
-  full. In pack focus mode it still overlays, under the pack's X, or beside the X at the right on a short
-  screen (520 px tall or less, where the headline below it is kept clear by tight padding).
+  full. In pack focus mode (a phone, 899 px wide or less, or a screen 520 px tall or less) it overlays beside the pack's X, at the
+  right, in the top bar's row (#1384). Under the X it covered the summary's score, combo or Rankings line, because the
+  headline is centred in the screen and rises when a big pull's score wraps. It is held by `toast-summary.spec.ts`, which
+  measures that no toast overlaps the score heading, the combo line, the Rankings line or the X at 393x727, 405x720 and
+  320x568 with a wrapped score, and at 568x320 (and that the kicker and title keep a readable width), and `toast-clearance.spec.ts`, which keeps it off the X. A short screen's tight padding stays.
   `tests/browser/toast-home.spec.ts` checks every home control (the pack, the set picker, the tabs, Settings, the
   wordmark, the guide link and the next-goal chip) at 360, 390, 640x360, 844x390, 900x700, 1024x768,
   1280x800, 1440x900 and 1920x1080, the square and portrait windows 1024x1000, 900x1200, 1280x1200 and 1080x1920,
@@ -732,7 +735,7 @@ scroller above the safe area. When another pack exists, a quiet **Try another pa
 target with up to two wrapper thumbnails; the Packs sheet opens from it) sits between the cards and the
 stuck actions, so the primary stays last and lowest. When the two actions wrap on a phone, each fills its
 own row (Share above the primary), never a small Share orphaned above a wide primary. On a short phone (up to 480px wide and 700px tall) a summary that shows **Try another pack** adds 3rem above the
-headline, so a two-line toast hangs clear of it; with one set the summary is unchanged. The cards are the last content: only the actions sit below them,
+headline (room left from when the toast hung under the X; it now sits beside it, #1384); with one set the summary is unchanged. The cards are the last content: only the actions sit below them,
 nothing sits below the actions, and at default text a 5-card pack needs no scroll at 390x844. No XP
 or level here: level-ups toast and progress lives on Profile. Keyboard focus is scrolled clear of
 the stuck actions, whose faded strip passes taps through. Focus starts on the heading.
