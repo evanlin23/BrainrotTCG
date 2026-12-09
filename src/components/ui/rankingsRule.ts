@@ -15,5 +15,5 @@ export const RANKINGS_HELP_ID = 'how-rankings-work';
 export const NOT_QUALIFYING_LEAD = `Rankings take ${QUALIFY_RULE}. See `;
 export const NOT_QUALIFYING = `${NOT_QUALIFYING_LEAD}${RANKINGS_HELP}.`;
 
-/** Why a pull that qualifies has no Submit: the score has to beat the lowest listed score (#1072). */
-export const NOT_BEATING_FLOOR_LEAD = 'Qualifies, but needs to beat the lowest listed score. See ';
+/** Why a pull that qualifies has no Submit: the score is below the lowest listed score (#1072). */
+export const NOT_BEATING_FLOOR_LEAD = 'Qualifies, but is below the lowest listed score. See ';
