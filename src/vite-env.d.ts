@@ -31,3 +31,9 @@ declare module '*.css' {
   const content: Record<string, string>;
   export default content;
 }
+
+/** Every card's flavor text by collection key, loaded on demand (scripts/set-text-split.ts, src/data/cardFlavor.ts). */
+declare module 'virtual:card-flavor' {
+  const flavors: Readonly<Record<string, string>>;
+  export default flavors;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Share2 } from 'lucide-react';
+import { useCardFlavor } from '../../hooks/useCardFlavor';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import DeferredSheet from '../ui/DeferredSheet';
 import { sheetLoader } from '../ui/sheetEntry';
@@ -12,6 +13,13 @@ import Sheet from '../ui/Sheet';
 import CardImage from './CardImage';
 import CardVersionStats from './CardVersionStats';
 import '../../styles/CardViewer.css';
+
+/**
+ * Hidden text that holds the flavor's place while it loads (#1365). It is about as long as a real
+ * flavor line (65-90 characters; CardViewerModal.flavor.test.tsx keeps it in that range), so it wraps
+ * to the same number of lines at any width and text size, and the buttons below don't jump.
+ */
+const FLAVOR_STAND_IN = 'A short line of flavor text for this card, about as long as the real ones usually are.';
 
 interface CardViewerModalProps {
   /** The card. A pulled card carries its own version (holo, finish, misprint), and that's what shows. */
@@ -37,6 +45,10 @@ const CardViewerModal = ({ card, versions, onClose, canShare = false, pack }: Ca
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const reducedMotion = usePrefersReducedMotion();
+  const flavor = useCardFlavor(card.key);
+  // A stored card the registry doesn't know keeps the flavor its save holds (hydrateCard); a known card
+  // never carries one (toCard), so its text always comes from the loaded map.
+  const flavorText = (flavor.status === 'ready' ? flavor.flavor : undefined) ?? card.flavor;
 
   useEffect(() => {
     // A real mouse only (phones send a mousemove with every tap, and touchmove while scrolling).
@@ -77,7 +89,8 @@ const CardViewerModal = ({ card, versions, onClose, canShare = false, pack }: Ca
       </div>
       <div className="card-viewer-info">
         <CardVersionStats card={card} version={shown} />
-        {card.flavor && <p className="card-viewer-flavor">{card.flavor}</p>}
+        {flavor.status === 'loading' && !flavorText && <p className="card-viewer-flavor card-viewer-flavor-pending" aria-hidden="true">{FLAVOR_STAND_IN}</p>}
+        {flavorText && <p className="card-viewer-flavor">{flavorText}</p>}
         {versions && versions.length > 1 && (
           <div className="card-viewer-versions" role="group" aria-label="Your versions of this card">
             <span className="card-viewer-versions-label">Your versions</span>

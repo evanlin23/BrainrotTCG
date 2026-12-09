@@ -33,6 +33,11 @@ export interface Card {
   name: string;
   rarity: RarityKey;
   image: string;
+  /**
+   * Never filled from the registry: the caption is printed on the card picture, and the flavor loads
+   * on demand for the close-up (data/cardFlavor.ts), so the production bundle leaves both out (#1365).
+   * toCard sets them undefined, which clears the copies older saves stored.
+   */
   caption?: string;
   flavor?: string;
 }
@@ -44,8 +49,9 @@ export const toCard = (setId: string, def: CardDefinition): Card => ({
   name: def.name,
   rarity: def.rarity,
   image: cardImageUrl(setId, def.id),
-  caption: def.caption,
-  flavor: def.flavor,
+  // The same in every build (production's set data has neither field): see Card.caption.
+  caption: undefined,
+  flavor: undefined,
 });
 
 /** Every card in every current set (including drafts, so preview pulls still resolve). */

@@ -43,6 +43,7 @@ import { gzipSync } from 'node:zlib';
 import { checkAssets, type AssetCheck, type AssetValidationError } from './check-card-assets.ts';
 import { isMainModule } from './main-module.ts';
 import { generatePreviews, optionsFromEnv, type PreviewOptions } from './preview-pages.ts';
+import { cardFlavors } from './set-text-split.ts';
 import { setLinkHash } from '../src/game/route.ts';
 import { ALL_SET_VERSIONS } from '../src/content/sets/index.ts';
 import type { SetDefinition } from '../src/engine/index.ts';
@@ -373,22 +374,55 @@ export const checkFirstLoad = (bytes: number, max = MAX_FIRST_LOAD_BYTES): Asset
   bytes > max ? [{ path: 'index.html', error: `Loads ${bytes.toLocaleString('en-US')} bytes (gzip) before the app can render, over ${max.toLocaleString('en-US')} (MAX_FIRST_LOAD_BYTES, #776)` }] : [];
 
 /**
- * Build-only fields stay out of the browser's code (#1365): a card's `art` brief is for card builds
- * and prompts, and the bundle's copy of the set data is made without it (scripts/strip-art-briefs.ts).
- * `scripts` are the built JavaScript files (path relative to the build -> text).
+ * JavaScript source with its string escapes decoded (`\u2019`, `\u{1F431}`, `\x41`, `\n`, `\"`, `\\`
+ * ...), so a text inside any string literal reads as written, whichever quotes and escapes the
+ * minifier chose. A minifier keeps each JSON string as one literal (it has no reason to split one), so
+ * searching the decoded source for the text finds it. Backslashes outside strings decode too, which
+ * can only add matches, never hide one.
  */
-export const checkNoArtBriefs = (scripts: ReadonlyMap<string, string>, sets: readonly SetDefinition[] = ALL_SET_VERSIONS): AssetValidationError[] => {
-  const briefs = new Set(sets.flatMap((set) => set.cards.map((card) => card.art).filter((art): art is string => !!art)));
+export const decodeJsEscapes = (code: string): string =>
+  code.replace(/\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(\r\n|[\s\S]))/g, (_match, point?: string, unit?: string, byte?: string, char?: string) => {
+    if (point) return String.fromCodePoint(parseInt(point, 16));
+    if (unit ?? byte) return String.fromCharCode(parseInt((unit ?? byte)!, 16));
+    if (char === '\n' || char === '\r\n' || char === '\r' || char === '\u2028' || char === '\u2029') return ''; // a line continuation
+    return ({ n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', v: '\v', 0: '\0' } as Record<string, string>)[char!] ?? char!;
+  });
+
+/** Captions shorter than this are left out of checkSetText: "SUS" or "Huh?" can be ordinary code or UI text. */
+export const MIN_CHECKED_CAPTION = 12;
+
+/**
+ * Card text stays where scripts/set-text-split.ts puts it (#1365). `scripts` are the built JavaScript
+ * files (path relative to the build -> text) and `firstLoad` the ones index.html loads up front.
+ * - An `art` brief or a `caption` is in no script: the browser never reads them.
+ * - No `flavor` of any version is in a first-load script, and every flavor the close-up shows (the
+ *   newest version's, cardFlavors) is in some other script: the chunk the close-up loads.
+ */
+export const checkSetText = (scripts: ReadonlyMap<string, string>, firstLoad: ReadonlySet<string>, sets: readonly SetDefinition[] = ALL_SET_VERSIONS): AssetValidationError[] => {
+  const cards = sets.flatMap((set) => set.cards);
+  const texts = (pick: (card: SetDefinition['cards'][number]) => string | undefined) => [...new Set(cards.map(pick).filter((text): text is string => !!text))];
+  const flavors = texts((card) => card.flavor);
+  const names = texts((card) => card.name);
+  const briefs = texts((card) => card.art);
+  // A caption that is part of a card's name or flavor would be found wherever those are.
+  const captions = texts((card) => card.caption).filter((caption) => caption.length >= MIN_CHECKED_CAPTION && ![...flavors, ...names].some((text) => text.includes(caption)));
   const errors: AssetValidationError[] = [];
-  for (const [file, text] of scripts) {
-    for (const brief of briefs) {
-      // Inside a string literal the brief appears escaped, or, for plain text, as it is.
-      if (text.includes(brief) || text.includes(JSON.stringify(brief).slice(1, -1))) {
-        errors.push({ path: file, error: `Contains a card art brief ("${brief.slice(0, 40)}…"), which the browser never reads (#1365, scripts/strip-art-briefs.ts)` });
-        break;
-      }
+  const later: string[] = [];
+  for (const [file, code] of scripts) {
+    const text = decodeJsEscapes(code);
+    const art = briefs.find((brief) => text.includes(brief));
+    if (art) errors.push({ path: file, error: `Contains a card art brief ("${art.slice(0, 40)}…"), which the browser never reads (#1365, scripts/set-text-split.ts)` });
+    const caption = captions.find((line) => text.includes(line));
+    if (caption) errors.push({ path: file, error: `Contains a card caption ("${caption}"), which the browser never reads (#1365, scripts/set-text-split.ts)` });
+    if (!firstLoad.has(file)) later.push(text);
+    else {
+      const flavor = flavors.find((line) => text.includes(line));
+      if (flavor) errors.push({ path: file, error: `Loads card flavor text up front ("${flavor.slice(0, 40)}…"); the card close-up loads it on demand (#1365, scripts/set-text-split.ts)` });
     }
   }
+  // Only what the chunk serves: a flavor edited in a later version replaces the older text.
+  const missing = [...new Set(Object.values(cardFlavors(sets)))].filter((flavor) => !later.some((text) => text.includes(flavor)));
+  if (missing.length) errors.push({ path: 'assets/', error: `${missing.length} card flavor text(s) missing from the build ("${missing[0].slice(0, 40)}…"); the card close-up loads them from virtual:card-flavor (scripts/set-text-split.ts)` });
   return errors;
 };
 
@@ -533,7 +567,7 @@ export const checkSite = async (options: SiteCheckOptions, concurrency = 8): Pro
   const upFront = firstLoadFiles(index.toString('utf8'), base).filter((file) => present.has(file));
   errors.push(...checkFirstLoad(upFront.reduce((sum, file) => sum + gzipSync(readFileSync(path.join(outDir, file))).length, gzipSync(index).length)));
 
-  errors.push(...checkNoArtBriefs(new Map(files.filter((file) => file.startsWith('assets/') && file.endsWith('.js')).map((file) => [file, readFileSync(path.join(outDir, file), 'utf8')])), options.versions));
+  errors.push(...checkSetText(new Map(files.filter((file) => file.startsWith('assets/') && file.endsWith('.js')).map((file) => [file, readFileSync(path.join(outDir, file), 'utf8')])), new Set(upFront), options.versions));
 
   errors.push(...checkManifest(optional('manifest.webmanifest'), base, present));
 
