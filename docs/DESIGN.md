@@ -173,7 +173,10 @@ results line (`PackSummaryUI.tsx`) that goes.
 5. **Result.** One composition, a graded slab: the five cards in reveal order (best last) under one
    label, **[score] Brainrot Score** then **[combo] x[multiplier]**, plus a Rankings line: Submit
    when the pull qualifies and would make the list, or the one-sentence reason there is none when it doesn't
-   qualify (#1004) or qualifies but wouldn't beat the lowest listed score (#1072). If the list is
+   qualify (#1004) or qualifies but not above the lowest listed score (#1072). Both are worded as the
+   rule to aim for, never a verdict on the pull: "Rankings take a Full House or better, or a Brainrot
+   Score of N+. See How Rankings work." and "Qualifies, but Rankings need a score above the lowest
+   listed score. See How Rankings work." If the list is
    unavailable, neutral wording ('Qualifies for Rankings') offers Submit without claiming a rank. Score
    and combo are one line each; the reason sentence is the only text that can wrap, to three lines at
    360 and 390. No 1-in-X, XP or fingerprint (that is on the share). Open {set name} again is the one primary action,
@@ -472,7 +475,7 @@ text or hints on `--surface` and darker; on `--surface-2` and `--surface-3` it f
   A closed "How Rankings work" disclosure sits above the lists in every state (loading, failed,
   feed unavailable, empty, populated, both tabs): who qualifies, that nothing is filed
   automatically, where Submit appears and why it can be missing, and that submitting is not a rank.
-  Where Submit is missing because a pull doesn't qualify or qualifies but wouldn't beat the lowest
+  Where Submit is missing because a pull doesn't qualify or qualifies but not above the lowest
   listed score (#1072), the results screen and the share sheet say so in one sentence made from the same
   rule text (`ui/rankingsRule.ts`) and name "How Rankings work", which is a button (`link-btn
   link-btn--inline`: the sentence's own size, with a 44 px hit area around the words that never overlaps
@@ -720,7 +723,7 @@ After the last card everything that matters fits one phone screen (checked at 39
 no horizontal scroll): the headline (score and combo with its odds on one line each; for a new
 personal best, the **NEW BEST** line above the score and the previous-best line under the combo, or the same
 two lines for a set best, or one rank line for a #2 or #3 pack; then the
-Rankings line: a Submit when it would make the list, neutral 'Qualifies for Rankings' when the list is unavailable, or one muted sentence saying why there is none (doesn't qualify or wouldn't beat the lowest listed score, #1072), which can wrap to three
+Rankings line: a Submit when it would make the list, neutral 'Qualifies for Rankings' when the list is unavailable, or one muted sentence saying why there is none ("Rankings take a Full House or better, or a Brainrot Score of N+", or "Qualifies, but Rankings need a score above the lowest listed score", #1072), which can wrap to three
 lines at 360 and 390; the line keeps its reserved height so cards below never move), the card hint (**Select a card to view**, worded for any input) and the **Card guide** link, the five cards in one
 compact row (each a button that opens the card up close, with a ⤢ corner, in reveal order, best last; a card is
 shared from its up-close view, never from a Share under each tile; new and special cards carry the tile's own New sticker and modifier label, never a line of text), then the

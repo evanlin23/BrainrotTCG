@@ -107,9 +107,9 @@ describe('Hall of Fame in the pack share sheet', () => {
     await act(async () => root.render(<ShareSheet target={target} onClose={() => {}} />));
     vi.mocked(qualifiesForHallOfFame).mockReturnValue(true);
     expect(document.querySelector('.share-hof')).toBeNull();
-    const why = [...document.querySelectorAll('.share-note')].find((el) => el.textContent?.includes('qualify'))!;
+    const why = [...document.querySelectorAll('.share-note')].find((el) => el.textContent?.includes('Rankings take'))!;
     expect(why.textContent?.trim()).toBe(
-      `Doesn't qualify for Rankings, which take a Full House or better, or a Brainrot Score of ${HALL_OF_FAME_MIN_SCORE.toLocaleString()}+. See How Rankings work.`,
+      `Rankings take a Full House or better, or a Brainrot Score of ${HALL_OF_FAME_MIN_SCORE.toLocaleString()}+. See How Rankings work.`,
     );
     expect(inOrder(['.share-actions-main', why, '.share-preview', '.share-pack-cards'])).toBe(true);
     expect(loadHallOfFame).not.toHaveBeenCalled();
@@ -120,7 +120,7 @@ describe('Hall of Fame in the pack share sheet', () => {
       vi.mocked(qualifiesForHallOfFame).mockReturnValue(false);
       await act(async () => root.render(<ShareSheet target={target} onClose={onClose} onOpenRankingsHelp={onOpenRankingsHelp} />));
       vi.mocked(qualifiesForHallOfFame).mockReturnValue(true);
-      return [...document.querySelectorAll('.share-note')].find((el) => el.textContent?.includes('qualify'))!;
+      return [...document.querySelectorAll('.share-note')].find((el) => el.textContent?.includes('Rankings take'))!;
     };
 
     it('is a button that closes the sheet and opens it, with the sentence unchanged', async () => {
@@ -129,7 +129,7 @@ describe('Hall of Fame in the pack share sheet', () => {
       const help = note.querySelector('button')!;
       expect(help.textContent).toBe('How Rankings work');
       expect(note.textContent?.trim()).toBe(
-        `Doesn't qualify for Rankings, which take a Full House or better, or a Brainrot Score of ${HALL_OF_FAME_MIN_SCORE.toLocaleString()}+. See How Rankings work.`,
+        `Rankings take a Full House or better, or a Brainrot Score of ${HALL_OF_FAME_MIN_SCORE.toLocaleString()}+. See How Rankings work.`,
       );
       expect(calls).toEqual([]);
       act(() => help.click());
@@ -156,7 +156,7 @@ describe('Hall of Fame in the pack share sheet', () => {
       expect(document.querySelector('.share-hof')).toBeNull();
       const why = [...document.querySelectorAll('.share-note')].find((el) => el.textContent?.includes('lowest listed score'))!;
       expect(why.textContent?.trim()).toBe(
-        "Qualifies, but wouldn't beat the lowest listed score. See How Rankings work.",
+        'Qualifies, but Rankings need a score above the lowest listed score. See How Rankings work.',
       );
       expect(inOrder(['.share-actions-main', why, '.share-preview', '.share-pack-cards'])).toBe(true);
     } finally {
@@ -181,7 +181,7 @@ describe('Hall of Fame in the pack share sheet', () => {
       const help = note.querySelector('button')!;
       expect(help.textContent).toBe('How Rankings work');
       expect(note.textContent?.trim()).toBe(
-        "Qualifies, but wouldn't beat the lowest listed score. See How Rankings work.",
+        'Qualifies, but Rankings need a score above the lowest listed score. See How Rankings work.',
       );
       expect(calls).toEqual([]);
       act(() => help.click());
@@ -277,7 +277,7 @@ describe('Hall of Fame in the pack share sheet', () => {
     expect([...document.querySelectorAll('.share-note')].some((el) => el.textContent?.includes('in Rankings'))).toBe(false);
   });
 
-  it('says "in Rankings", not "wouldn\'t beat the lowest", for a pending pull this device never sent (#1317)', async () => {
+  it('says "in Rankings", not "above the lowest", for a pending pull this device never sent (#1317)', async () => {
     // The real rule, which answers no for a list that already holds the pull: the pull is pending on the
     // relays but this device has no send record (sent elsewhere, or site data cleared).
     const { wouldJoinHallOfFame: real } = await vi.importActual<typeof import('../../engine')>('../../engine');
