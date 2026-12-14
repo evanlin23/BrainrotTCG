@@ -146,7 +146,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -292,7 +292,7 @@ jobs:
           MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
           SITE_URL: ${{ needs.site.outputs.url }}
         run: python3 -I scripts/deploy_contract.py verify release
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: needs.site.outputs.staging_url != ''
         with:
           node-version: 22
@@ -343,7 +343,7 @@ jobs:
         if: needs.site.outputs.staging_url != ''
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: needs.site.outputs.staging_url != ''
         with:
           node-version: 22
@@ -400,7 +400,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -454,7 +454,7 @@ jobs:
           MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
           SITE_URL: ${{ needs.site.outputs.url }}
         run: python3 -I scripts/deploy_contract.py verify release
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: needs.site.outputs.host == 'cloudflare'
         with:
           node-version: 22
@@ -539,7 +539,7 @@ jobs:
         with:
           persist-credentials: false
       # The app's dependencies run here, with no secrets and a read-only token.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
